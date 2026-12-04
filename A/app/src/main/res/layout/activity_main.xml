@@ -98,6 +98,16 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- 账号交接待办栏（筛选面板下方、账号列表上方） -->
+        <include
+            android:id="@+id/todo_bar"
+            layout="@layout/view_todo_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="12dp" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"

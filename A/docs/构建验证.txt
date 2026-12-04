@@ -109,3 +109,9 @@ aapt2 dump xmltree --file AndroidManifest.xml（关键行）：
     - 所有 Activity 均已在 AndroidManifest.xml 注册（新增 RecordsActivity）。
   说明：本机无模拟器 / 未连真机，运行时以「服务端接口契约核对 + APK 静态校验」替代；
     新功能中的 HTTPS 信任开关与 xlsx 分享需在真机上验证一次（分享依赖设备已装可接收文件的 App）。
+
+## 本次构建（账号交接待办同步）
+- APK：5710560 字节
+- SHA256：D6BA9C317F1D16296AB0B3D03C3375FA5C281AA02E7AEF886A477E26A0682334
+- 构建：gradle clean assembleDebug 成功
+- 说明：无模拟器/真机，运行时待真机验证日期选择、横向滚动与待办勾选。

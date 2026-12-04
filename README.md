@@ -56,7 +56,7 @@ ZHGL/
 |---|---|---|
 | Web 服务 | Go 1.22+（标准库 + `golang.org/x/sys`，已 vendor） | 单 exe，内嵌前端，无外部数据库；`data\db.json` 原子写入 + 每小时备份 |
 | Web 前端 | 原生 HTML/CSS/JS | 无构建、无 CDN，浅色界面，适配手机浏览器 |
-| Windows 部署 | Windows 服务（SCM） | 延迟自动启动、崩溃重启、无控制台窗口 |
+| Windows 部署 | Windows 服务（SCM） | 开机自动启动、崩溃重启、无控制台窗口 |
 | 安卓端 | Java + AndroidX（minSdk 23 / targetSdk 34） | HttpURLConnection + org.json，UDP 广播自动发现服务器 |
 
 ## 两个端的对应关系

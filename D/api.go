@@ -110,6 +110,10 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("DELETE /api/users/{id}", a.withAuth(a.requireAdmin(a.handleDeleteUser)))
 
 	mux.HandleFunc("GET /api/stats", a.withAuth(a.handleStats))
+	mux.HandleFunc("GET /api/todos", a.withAuth(a.handleTodos))
+	mux.HandleFunc("POST /api/todos", a.withAuth(a.handleCreateTodo))
+	mux.HandleFunc("PUT /api/todos/{id}", a.withAuth(a.handleUpdateTodo))
+	mux.HandleFunc("DELETE /api/todos/{id}", a.withAuth(a.handleDeleteTodo))
 	mux.HandleFunc("GET /api/qr", a.handleQR)
 	mux.HandleFunc("GET /download/android", a.handleAndroidDownload)
 

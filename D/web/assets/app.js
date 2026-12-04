@@ -18,6 +18,7 @@ const state = {
   user: null,
   meta: { title: '团播账号管理系统', version: '', teams: [], hosts: [], sources: [], statuses: [] },
   statusMap: {},
+  todos: [],
   view: 'accounts',
   recordTab: 'all',
   filters: { cardNo: '', ownerName: '', realName: '', team: '', status: '' },
@@ -454,12 +455,191 @@ async function bootstrap() {
     renderFilters();
     renderQRCodes();
     renderLegend();
+    loadTodos();
     applyTint();
     renderLogChips();
     switchView('accounts');
   } catch (err) {
     toast(err.message, 'err');
   }
+}
+
+function todoDateAfter(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function applyTodoCollapse() {
+  const bar = $('#todo-bar');
+  if (!bar) return;
+  const collapsed = localStorage.getItem('tb_todoCollapsed') === '1';
+  bar.classList.toggle('collapsed', collapsed);
+  $('#btn-todo-toggle')?.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+}
+
+function renderTodos() {
+  const list = $('#todo-list');
+  const count = $('#todo-count');
+  if (!list || !count) return;
+  const todos = state.todos || [];
+  const pending = todos.filter((t) => t.status !== 'done').length;
+  count.textContent = pending > 0 ? `${pending} 项待办` : '没有';
+  count.classList.toggle('none', pending === 0);
+  if (!todos.length) {
+    list.innerHTML = '<div class="todo-empty">暂无待办，点击右上角「账号交接」发起</div>';
+    return;
+  }
+  list.innerHTML = todos.map((t) => {
+    const done = t.status === 'done';
+    return `
+      <div class="todo-item ${done ? 'done' : ''}" data-todo-id="${esc(t.id)}" title="点击管理这条待办">
+        <div class="todo-item-top">
+          <b>${esc(t.team)}</b>
+          <span class="todo-status ${done ? 'done' : 'pending'}">${done ? '已完成' : '待完成'}</span>
+        </div>
+        <div class="todo-item-meta">需要 <b>${t.count}</b> 个号 · ${esc(t.needDate)}</div>
+        ${t.note ? `<div class="todo-item-note" title="${esc(t.note)}">${esc(t.note)}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+async function loadTodos() {
+  try {
+    const res = await api('/todos');
+    state.todos = res.todos || [];
+    renderTodos();
+  } catch (err) {
+    if (err.code !== 1004) console.warn('加载待办失败', err);
+  }
+}
+
+function openTodoCreate() {
+  const teams = state.meta.teams || [];
+  const options = teams.length
+    ? teams.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')
+    : '<option value="">暂无团队，请先在设置里添加团队</option>';
+  showModal({
+    title: '账号交接',
+    subtitle: '登记某个团队需要在什么日期前拿到几个号，会出现在顶部待办栏',
+    width: '',
+    body: `
+      <div class="form-grid">
+        <label class="field"><span>选择团队</span><select id="todo-team" ${teams.length ? '' : 'disabled'}>${options}</select></label>
+        <label class="field"><span>需要几个号</span><input id="todo-count-input" type="number" min="1" max="999" step="1" value="1"></label>
+        <label class="field"><span>需要日期</span><input id="todo-date" type="date" value="${todoDateAfter(1)}"></label>
+        <label class="field wide"><span>备注（可选）</span><input id="todo-note" maxlength="200" placeholder="例如：优先老号 / 需要已实名"></label>
+      </div>`,
+    footer: `
+      <span class="left">保存后所有登录用户都能在顶部待办栏看到</span>
+      <button class="btn btn-ghost" data-cancel>取消</button>
+      <button class="btn btn-primary" data-save ${teams.length ? '' : 'disabled'}>${icon('check')}加入待办</button>`,
+    onMount: (modal, closeFn) => {
+      modal.querySelector('[data-cancel]').addEventListener('click', closeFn);
+      const btn = modal.querySelector('[data-save]');
+      btn.addEventListener('click', async () => {
+        const team = modal.querySelector('#todo-team').value.trim();
+        const count = Number(modal.querySelector('#todo-count-input').value);
+        const needDate = modal.querySelector('#todo-date').value;
+        const note = modal.querySelector('#todo-note').value.trim();
+        if (!team) { toast('请选择团队', 'err'); return; }
+        if (!Number.isInteger(count) || count < 1 || count > 999) { toast('需要号的个数为 1-999', 'err'); return; }
+        if (!needDate) { toast('请选择需要日期', 'err'); return; }
+        btn.disabled = true;
+        try {
+          await api('/todos', { method: 'POST', body: { team, count, needDate, note } });
+          toast('已加入待办', 'ok');
+          closeFn();
+          localStorage.setItem('tb_todoCollapsed', '0');
+          applyTodoCollapse();
+          await loadTodos();
+        } catch (err) {
+          toast(err.message, 'err');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    },
+  });
+}
+
+function openTodoSettings(focusId = '') {
+  const todos = state.todos || [];
+  const rows = todos.map((t) => {
+    const done = t.status === 'done';
+    return `
+      <div class="todo-settings-row ${done ? 'done' : ''}" data-id="${esc(t.id)}">
+        <label>
+          <input type="checkbox" data-todo-check ${done ? 'checked' : ''}>
+          <span class="todo-settings-main">
+            <b>${esc(t.team)} · ${t.count} 个号</b>
+            <span>需要日期 ${esc(t.needDate)}${t.note ? ' · ' + esc(t.note) : ''}${done && t.completedBy ? ' · ' + esc(t.completedBy) + ' 已完成' : ''}</span>
+          </span>
+        </label>
+        <button class="icon-btn" data-todo-del title="删除待办">${icon('trash')}</button>
+      </div>`;
+  }).join('');
+  showModal({
+    title: '待办栏设置',
+    subtitle: '勾选表示已完成；已完成会变灰并排到后面，也可以删除',
+    width: '',
+    body: todos.length
+      ? `<div class="todo-settings-list">${rows}</div>`
+      : '<div class="todo-empty">当前没有待办。点击下方「新增交接」发起一条。</div>',
+    footer: `
+      <button class="btn btn-ghost" data-add>${icon('plus')}新增交接</button>
+      <span class="left">完成后勾选即可</span>
+      <button class="btn btn-primary" data-close>关闭</button>`,
+    onMount: (modal, closeFn) => {
+      modal.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeFn));
+      modal.querySelector('[data-add]').addEventListener('click', () => { closeFn(); openTodoCreate(); });
+      modal.querySelectorAll('.todo-settings-row').forEach((row) => {
+        const id = row.dataset.id;
+        const cb = row.querySelector('[data-todo-check]');
+        cb.addEventListener('change', async () => {
+          cb.disabled = true;
+          const want = cb.checked ? 'done' : 'pending';
+          try {
+            await api(`/todos/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: want } });
+            await loadTodos();
+            row.classList.toggle('done', want === 'done');
+            const current = (state.todos || []).find((x) => x.id === id);
+            if (current) {
+              const b = row.querySelector('.todo-settings-main span');
+              const done = current.status === 'done';
+              if (b) b.textContent = `需要日期 ${current.needDate}${current.note ? ' · ' + current.note : ''}${done && current.completedBy ? ' · ' + current.completedBy + ' 已完成' : ''}`;
+            }
+            toast(want === 'done' ? '已标记完成' : '已恢复待办', 'ok');
+          } catch (err) {
+            cb.checked = !cb.checked;
+            toast(err.message, 'err');
+          } finally {
+            cb.disabled = false;
+          }
+        });
+        row.querySelector('[data-todo-del]').addEventListener('click', async () => {
+          const ok = await confirmDialog({ title: '删除待办', text: '确定删除这条账号交接待办吗？', okText: '删除', danger: true });
+          if (!ok) return;
+          try {
+            await api(`/todos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            row.remove();
+            await loadTodos();
+            toast('已删除', 'ok');
+          } catch (err) {
+            toast(err.message, 'err');
+          }
+        });
+      });
+      if (focusId) {
+        const target = modal.querySelector(`.todo-settings-row[data-id="${CSS.escape(focusId)}"]`);
+        if (target) {
+          target.scrollIntoView({ block: 'nearest' });
+          target.style.borderColor = 'var(--accent)';
+        }
+      }
+    },
+  });
 }
 
 function renderQRCodes() {
@@ -507,6 +687,7 @@ async function refreshMeta() {
     renderFilters();
     renderQRCodes();
     renderLegend();
+    loadTodos();
     renderLogChips();
   } catch (_) { /* 忽略 */ }
 }
@@ -2485,6 +2666,21 @@ function afterRestore() {
 
 /* ---------------- 顶部与工具栏绑定 ---------------- */
 
+$('#btn-todo-add').addEventListener('click', openTodoCreate);
+$('#btn-todo-settings').addEventListener('click', () => openTodoSettings());
+$('#btn-todo-toggle').addEventListener('click', () => {
+  const bar = $('#todo-bar');
+  const collapsed = !bar.classList.contains('collapsed');
+  bar.classList.toggle('collapsed', collapsed);
+  localStorage.setItem('tb_todoCollapsed', collapsed ? '1' : '0');
+  $('#btn-todo-toggle').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+});
+$('#todo-list').addEventListener('click', (e) => {
+  const item = e.target.closest('[data-todo-id]');
+  if (item) openTodoSettings(item.dataset.todoId);
+});
+applyTodoCollapse();
+
 $('#btn-add').addEventListener('click', () => openAccountForm(null));
 $('#btn-text-export').addEventListener('click', openTextExport);
 $('#empty-add').addEventListener('click', () => openAccountForm(null));
@@ -2519,6 +2715,12 @@ $('#btn-theme').addEventListener('click', toggleTheme);
 $('#btn-theme-login').addEventListener('click', toggleTheme);
 
 /* ---------------- 自动刷新（倒计时 / 状态变化） ---------------- */
+
+// 待办栏每分钟同步一次（多个人同时登记/勾选完成时能看到）
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || !state.token || state.modalStack.length) return;
+  loadTodos();
+}, 60000);
 
 // 5 分钟静默刷新一次（只刷账号列表，保持滚动位置）；操作记录不自动刷新
 setInterval(() => {

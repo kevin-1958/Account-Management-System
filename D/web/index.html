@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <title>团播账号管理系统</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/app.css?v=3">
+<link rel="stylesheet" href="/assets/app.css?v=4">
 </head>
 <body>
 
@@ -107,6 +107,23 @@
   </header>
 
   <main class="container">
+    <!-- 账号交接待办栏 -->
+    <section class="todo-bar" id="todo-bar">
+      <div class="todo-bar-head">
+        <div class="todo-bar-title">
+          <span class="todo-bar-icon"><svg class="i"><use href="#i-transfer"/></svg></span>
+          <b>账号交接待办</b>
+          <span class="todo-count" id="todo-count">没有</span>
+        </div>
+        <div class="todo-bar-actions">
+          <button class="btn btn-primary btn-sm" id="btn-todo-add" type="button"><svg class="i"><use href="#i-plus"/></svg>账号交接</button>
+          <button class="icon-btn" id="btn-todo-settings" type="button" title="待办栏设置"><svg class="i"><use href="#i-settings"/></svg></button>
+          <button class="icon-btn todo-toggle" id="btn-todo-toggle" type="button" title="展开/收起"><svg class="i"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+      <div class="todo-list" id="todo-list"></div>
+    </section>
+
     <section id="view-accounts" class="view">
     <!-- 筛选 -->
     <section class="panel filter-panel">
@@ -344,6 +361,6 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 
-<script src="/assets/app.js?v=3"></script>
+<script src="/assets/app.js?v=4"></script>
 </body>
 </html>

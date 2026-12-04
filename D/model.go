@@ -139,4 +139,6 @@ type DB struct {
 	DeregisterRecords []AcctRecord `json:"deregisterRecords"` // 账号注销记录
 	RegisterRecords   []AcctRecord `json:"registerRecords"`   // 新增账号记录
 	RecordsBackfilled bool         `json:"recordsBackfilled"` // 是否已按现有账号补录过历史记录
+
+	Todos []Todo `json:"todos"` // 账号交接待办
 }

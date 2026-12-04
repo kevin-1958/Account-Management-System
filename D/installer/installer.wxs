@@ -6,7 +6,7 @@
   <Product Id="*"
            Name="团播账号管理系统"
            Language="2052"
-           Version="1.0.0"
+           Version="1.2.0"
            Manufacturer="Tanbo"
            Codepage="936"
            UpgradeCode="{B5B2C3D4-6E7F-4A8B-9C0D-1E2F3A4B5C6D}">
@@ -16,8 +16,10 @@
     <MediaTemplate EmbedCab="yes" />
 
     <Directory Id="TARGETDIR" Name="SourceDir">
-      <Directory Id="INSTALLFOLDER" Name="TanboAccountServer">
-        <Directory Id="DocsFolder" Name="docs" />
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="TanboAccountServer">
+          <Directory Id="DocsFolder" Name="docs" />
+        </Directory>
       </Directory>
       <Directory Id="CommonProgramsFolder">
         <Directory Id="AppMenuFolder" Name="团播账号管理系统" />

@@ -1,9 +1,11 @@
 package com.tanbo.account.ui;
 
+import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -12,6 +14,7 @@ import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Spinner;
@@ -31,15 +34,22 @@ import com.tanbo.account.model.Meta;
 import com.tanbo.account.model.Page;
 import com.tanbo.account.model.StatusDef;
 import com.tanbo.account.model.Team;
+import com.tanbo.account.model.Todo;
 import com.tanbo.account.net.ApiClient;
 import com.tanbo.account.net.ApiException;
 import com.tanbo.account.ui.adapter.AccountAdapter;
 import com.tanbo.account.ui.adapter.TeamAdapter;
+import com.tanbo.account.ui.adapter.TodoSettingsAdapter;
 import com.tanbo.account.util.Async;
 import com.tanbo.account.util.UiUtil;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 主页面：关键字搜索、状态/团队筛选、分页列表、下拉刷新、长按多选、FAB 新增。
@@ -63,6 +73,17 @@ public class MainActivity extends BaseActivity {
     private Spinner spTeam;
     private FloatingActionButton fabAdd;
     private View layoutSelection;
+
+    // 账号交接待办栏
+    private LinearLayout todoList;
+    private HorizontalScrollView todoScroll;
+    private TextView tvTodoCount;
+    private TextView tvTodoEmpty;
+    private Dialog todoSettingsDialog;
+    private TextView todoSettingsEmpty;
+    private final List<Todo> todos = new ArrayList<>();
+    private int todoRequestSeq;
+    private boolean todoUpdating;
 
     private AccountAdapter adapter;
 
@@ -107,6 +128,14 @@ public class MainActivity extends BaseActivity {
         spTeam = findViewById(R.id.sp_team);
         fabAdd = findViewById(R.id.fab_add);
         layoutSelection = findViewById(R.id.layout_selection);
+
+        // 账号交接待办栏
+        todoList = findViewById(R.id.todo_list);
+        todoScroll = findViewById(R.id.sv_todo);
+        tvTodoCount = findViewById(R.id.tv_todo_count);
+        tvTodoEmpty = findViewById(R.id.tv_todo_empty);
+        findViewById(R.id.btn_todo_add).setOnClickListener(v -> showTodoCreateDialog());
+        findViewById(R.id.btn_todo_settings).setOnClickListener(v -> showTodoSettingsDialog(null));
 
         adapter = new AccountAdapter(new AccountAdapter.Listener() {
             @Override
@@ -196,6 +225,15 @@ public class MainActivity extends BaseActivity {
         });
 
         loadMeta();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 待办栏每次回到主页面都重新拉取（也覆盖首次进入 onCreate → onResume）
+        if (session != null && session.isLoggedIn() && todoList != null) {
+            loadTodos();
+        }
     }
 
     // ------------------------------------------------------------------
@@ -567,6 +605,391 @@ public class MainActivity extends BaseActivity {
                 if (!handleAuthError(e)) {
                     UiUtil.toast(MainActivity.this, e.getMessage());
                 }
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // 账号交接待办栏
+    // ------------------------------------------------------------------
+
+    /** 拉取待办列表并刷新待办栏（进入页面、新增 / 改状态 / 删除后都调用） */
+    private void loadTodos() {
+        final int seq = ++todoRequestSeq;
+        Async.run(this, () -> api.listTodos(), new Async.Callback<List<Todo>>() {
+            @Override
+            public void onSuccess(List<Todo> data) {
+                if (seq != todoRequestSeq) {
+                    return;
+                }
+                todos.clear();
+                if (data != null) {
+                    todos.addAll(data);
+                }
+                renderTodos();
+            }
+
+            @Override
+            public void onError(ApiException e) {
+                if (seq != todoRequestSeq) {
+                    return;
+                }
+                // 待办栏是辅助信息：普通网络错误静默处理，登录过期仍统一跳登录页
+                handleAuthError(e);
+            }
+        });
+    }
+
+    /** 渲染数量徽标 + 横向滚动卡片（空列表显示「没有待办」） */
+    private void renderTodos() {
+        if (todoList == null) {
+            return;
+        }
+        int pending = 0;
+        for (Todo todo : todos) {
+            if (!todo.isDone()) {
+                pending++;
+            }
+        }
+        if (pending > 0) {
+            tvTodoCount.setText(getString(R.string.todo_count_pending, pending));
+            tvTodoCount.setBackgroundResource(R.drawable.bg_todo_count);
+            tvTodoCount.setTextColor(getColor(R.color.warning));
+        } else {
+            tvTodoCount.setText(R.string.todo_count_none);
+            tvTodoCount.setBackgroundResource(R.drawable.bg_todo_count_none);
+            tvTodoCount.setTextColor(getColor(R.color.text_hint));
+        }
+
+        todoList.removeAllViews();
+        boolean empty = todos.isEmpty();
+        todoScroll.setVisibility(empty ? View.GONE : View.VISIBLE);
+        tvTodoEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            return;
+        }
+        LayoutInflater inflater = getLayoutInflater();
+        for (Todo todo : todos) {
+            View item = inflater.inflate(R.layout.item_todo_strip, todoList, false);
+            bindTodoItem(item, todo);
+            todoList.addView(item);
+        }
+    }
+
+    /** 绑定一张待办卡片：团队、状态标签、需要 N 个号 · 日期、备注 */
+    private void bindTodoItem(View item, final Todo todo) {
+        TextView teamView = item.findViewById(R.id.tv_todo_team);
+        TextView statusView = item.findViewById(R.id.tv_todo_status);
+        TextView metaView = item.findViewById(R.id.tv_todo_meta);
+        TextView noteView = item.findViewById(R.id.tv_todo_note);
+
+        boolean done = todo.isDone();
+        String team = todo.team == null || todo.team.isEmpty()
+                ? getString(R.string.label_no_team) : todo.team;
+        teamView.setText(team);
+        statusView.setText(done ? R.string.todo_status_done : R.string.todo_status_pending);
+        statusView.setBackgroundResource(
+                done ? R.drawable.bg_badge_done : R.drawable.bg_badge_pending);
+        statusView.setTextColor(getColor(done ? R.color.accent : R.color.warning));
+        metaView.setText(getString(R.string.todo_need_count, todo.count, todo.needDate));
+        if (todo.note == null || todo.note.isEmpty()) {
+            noteView.setVisibility(View.GONE);
+        } else {
+            noteView.setVisibility(View.VISIBLE);
+            noteView.setText(todo.note);
+        }
+        item.setAlpha(done ? 0.65f : 1f);
+        // 点卡片直接打开待办栏设置，并定位到该条
+        item.setOnClickListener(v -> showTodoSettingsDialog(todo.id));
+    }
+
+    /** 「账号交接」：选择团队 + 数量 + 日期 + 备注，POST /api/todos */
+    private void showTodoCreateDialog() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_todo_create, null);
+        final Spinner spTeam = content.findViewById(R.id.sp_todo_team);
+        final EditText etCount = content.findViewById(R.id.et_todo_count);
+        final EditText etNote = content.findViewById(R.id.et_todo_note);
+        final TextView tvDate = content.findViewById(R.id.tv_todo_date);
+        final TextView tvNoTeams = content.findViewById(R.id.tv_todo_no_teams);
+
+        final List<String> teams = new ArrayList<>();
+        if (meta != null && meta.teams != null) {
+            for (String team : meta.teams) {
+                if (team != null && !team.isEmpty()) {
+                    teams.add(team);
+                }
+            }
+        }
+        final boolean hasTeams = !teams.isEmpty();
+        ArrayAdapter<String> teamAdapter = new ArrayAdapter<>(this, R.layout.spinner_item,
+                hasTeams ? teams : Collections.singletonList(getString(R.string.todo_no_teams)));
+        teamAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        spTeam.setAdapter(teamAdapter);
+        spTeam.setEnabled(hasTeams);
+        // 没有团队时给出提示并禁用提交
+        tvNoTeams.setVisibility(hasTeams ? View.GONE : View.VISIBLE);
+
+        etCount.setText("1");
+        etCount.setSelection(etCount.getText().length());
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_MONTH, 1);
+        final String[] needDate = {formatTodoDate(calendar.getTime())};
+        tvDate.setText(needDate[0]);
+        tvDate.setOnClickListener(v -> showTodoDatePicker(needDate, tvDate));
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.todo_create_title)
+                .setView(content)
+                .setPositiveButton(R.string.todo_add_submit, null)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> {
+            Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            positive.setEnabled(hasTeams);
+            positive.setOnClickListener(v -> {
+                if (!hasTeams) {
+                    UiUtil.toast(this, getString(R.string.todo_no_teams));
+                    return;
+                }
+                int position = spTeam.getSelectedItemPosition();
+                if (position < 0 || position >= teams.size()) {
+                    UiUtil.toast(this, getString(R.string.todo_team_required));
+                    return;
+                }
+                int count;
+                try {
+                    count = Integer.parseInt(etCount.getText().toString().trim());
+                } catch (NumberFormatException e) {
+                    count = 0;
+                }
+                if (count < 1 || count > 999) {
+                    UiUtil.toast(this, getString(R.string.todo_count_invalid));
+                    etCount.requestFocus();
+                    return;
+                }
+                if (needDate[0] == null || needDate[0].isEmpty()) {
+                    UiUtil.toast(this, getString(R.string.todo_date_required));
+                    return;
+                }
+                String note = etNote.getText().toString().trim();
+                UiUtil.hideKeyboard(this, etNote);
+                submitTodo(dialog, teams.get(position), count, needDate[0], note);
+            });
+        });
+        dialog.show();
+    }
+
+    /** 日期选择：默认明天，格式 yyyy-MM-dd */
+    private void showTodoDatePicker(final String[] needDate, final TextView target) {
+        Calendar calendar = Calendar.getInstance();
+        try {
+            Date parsed = new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).parse(needDate[0]);
+            if (parsed != null) {
+                calendar.setTime(parsed);
+            }
+        } catch (Exception ignored) {
+            // 解析失败就用今天
+        }
+        DatePickerDialog picker = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+            Calendar picked = Calendar.getInstance();
+            picked.set(year, month, dayOfMonth);
+            needDate[0] = formatTodoDate(picked.getTime());
+            target.setText(needDate[0]);
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH));
+        picker.show();
+    }
+
+    private static String formatTodoDate(Date date) {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(date);
+    }
+
+    private void submitTodo(final AlertDialog dialog, String team, int count,
+                            String needDate, String note) {
+        showLoading();
+        Async.run(this, () -> api.createTodo(team, count, needDate, note),
+                new Async.Callback<Todo>() {
+                    @Override
+                    public void onSuccess(Todo data) {
+                        hideLoading();
+                        UiUtil.toast(MainActivity.this, getString(R.string.todo_created));
+                        if (dialog.isShowing()) {
+                            dialog.dismiss();
+                        }
+                        loadTodos();
+                    }
+
+                    @Override
+                    public void onError(ApiException e) {
+                        hideLoading();
+                        showError(e);
+                    }
+                });
+    }
+
+    /** 待办栏设置：列出全部待办，勾选完成 / 取消恢复，删除需二次确认，关闭时刷新待办栏 */
+    private void showTodoSettingsDialog(String focusId) {
+        if (todoSettingsDialog != null && todoSettingsDialog.isShowing()) {
+            return;
+        }
+        final Dialog dialog = new Dialog(this);
+        todoSettingsDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (todoSettingsDialog == d) {
+                todoSettingsDialog = null;
+                todoSettingsEmpty = null;
+            }
+            loadTodos();
+        });
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_todo_settings);
+
+        final ListView listView = dialog.findViewById(R.id.lv_todos);
+        final TextView emptyView = dialog.findViewById(R.id.tv_todo_settings_empty);
+        todoSettingsEmpty = emptyView;
+
+        TodoSettingsAdapter settingsAdapter = new TodoSettingsAdapter(this,
+                new TodoSettingsAdapter.Listener() {
+                    @Override
+                    public void onToggle(Todo todo, boolean done) {
+                        applyTodoStatus(todo, done ? Todo.STATUS_DONE : Todo.STATUS_PENDING);
+                    }
+
+                    @Override
+                    public void onDelete(Todo todo) {
+                        confirmDeleteTodo(todo);
+                    }
+                });
+        listView.setAdapter(settingsAdapter);
+        settingsAdapter.setItems(todos);
+        emptyView.setVisibility(todos.isEmpty() ? View.VISIBLE : View.GONE);
+
+        // 弹窗高度按待办条数自适应（最多 5 行）
+        int rows = Math.max(1, Math.min(todos.size(), 5));
+        int rowHeight = (int) (68 * getResources().getDisplayMetrics().density);
+        listView.getLayoutParams().height = rows * rowHeight;
+        listView.requestLayout();
+
+        dialog.findViewById(R.id.btn_todo_new).setOnClickListener(v -> {
+            dialog.dismiss();
+            showTodoCreateDialog();
+        });
+        dialog.findViewById(R.id.btn_todo_settings_close)
+                .setOnClickListener(v -> dialog.dismiss());
+
+        int index = settingsAdapter.indexOf(focusId);
+        if (index >= 0) {
+            listView.setSelection(index);
+        }
+
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.92f);
+            window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+    /** PUT /api/todos/{id}：勾选 → done，取消勾选 → pending */
+    private void applyTodoStatus(final Todo todo, final String status) {
+        if (todo == null || TextUtils.isEmpty(todo.id) || status.equals(todo.status)) {
+            return;
+        }
+        if (todoUpdating) {
+            // 上一次请求未结束：忽略本次切换，列表按当前数据重新绑定
+            notifyTodoSettingsChanged();
+            return;
+        }
+        todoUpdating = true;
+        showLoading();
+        Async.run(this, () -> api.updateTodoStatus(todo.id, status),
+                new Async.Callback<Todo>() {
+                    @Override
+                    public void onSuccess(Todo data) {
+                        todoUpdating = false;
+                        hideLoading();
+                        todo.status = status;
+                        todo.completedAt = "";
+                        todo.completedBy = "";
+                        if (data != null && !TextUtils.isEmpty(data.id)) {
+                            todo.status = data.status;
+                            todo.completedAt = data.completedAt;
+                            todo.completedBy = data.completedBy;
+                        }
+                        notifyTodoSettingsChanged();
+                        UiUtil.toast(MainActivity.this, getString(todo.isDone()
+                                ? R.string.todo_mark_done : R.string.todo_mark_pending));
+                        loadTodos();
+                    }
+
+                    @Override
+                    public void onError(ApiException e) {
+                        todoUpdating = false;
+                        hideLoading();
+                        // 失败时按原状态重新绑定，勾选框回滚
+                        notifyTodoSettingsChanged();
+                        showError(e);
+                    }
+                });
+    }
+
+    private void notifyTodoSettingsChanged() {
+        if (todoSettingsDialog == null || !todoSettingsDialog.isShowing()) {
+            return;
+        }
+        ListView listView = todoSettingsDialog.findViewById(R.id.lv_todos);
+        if (listView != null && listView.getAdapter() instanceof TodoSettingsAdapter) {
+            ((TodoSettingsAdapter) listView.getAdapter()).notifyDataSetChanged();
+        }
+    }
+
+    private void confirmDeleteTodo(final Todo todo) {
+        if (todo == null) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.todo_delete_confirm_title)
+                .setMessage(R.string.todo_delete_confirm_message)
+                .setPositiveButton(R.string.delete, (d, which) -> deleteTodo(todo))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** DELETE /api/todos/{id} */
+    private void deleteTodo(final Todo todo) {
+        if (todo == null || TextUtils.isEmpty(todo.id)) {
+            return;
+        }
+        showLoading();
+        Async.run(this, () -> {
+            api.deleteTodo(todo.id);
+            return Boolean.TRUE;
+        }, new Async.Callback<Boolean>() {
+            @Override
+            public void onSuccess(Boolean data) {
+                hideLoading();
+                todos.remove(todo);
+                if (todoSettingsDialog != null && todoSettingsDialog.isShowing()) {
+                    ListView listView = todoSettingsDialog.findViewById(R.id.lv_todos);
+                    if (listView != null
+                            && listView.getAdapter() instanceof TodoSettingsAdapter) {
+                        ((TodoSettingsAdapter) listView.getAdapter()).remove(todo);
+                    }
+                    if (todoSettingsEmpty != null) {
+                        todoSettingsEmpty.setVisibility(
+                                todos.isEmpty() ? View.VISIBLE : View.GONE);
+                    }
+                }
+                UiUtil.toast(MainActivity.this, getString(R.string.todo_deleted));
+                loadTodos();
+            }
+
+            @Override
+            public void onError(ApiException e) {
+                hideLoading();
+                showError(e);
             }
         });
     }

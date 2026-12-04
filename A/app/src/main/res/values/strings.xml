@@ -121,6 +121,42 @@
     <string name="new_team_empty">请输入团队名称</string>
     <string name="new_team_success">已创建团队「%1$s」</string>
 
+    <!-- 账号交接待办栏 -->
+    <string name="todo_title">账号交接待办</string>
+    <string name="todo_count_pending">%1$d 项待办</string>
+    <string name="todo_count_none">没有</string>
+    <string name="todo_add">账号交接</string>
+    <string name="todo_settings_desc">待办栏设置</string>
+    <string name="todo_empty">没有待办</string>
+    <string name="todo_status_pending">待完成</string>
+    <string name="todo_status_done">已完成</string>
+    <string name="todo_need_count">需要 %1$d 个号 · %2$s</string>
+    <string name="todo_create_title">账号交接</string>
+    <string name="todo_create_hint">登记某个团队需要在什么日期前拿到几个号，会出现在顶部待办栏</string>
+    <string name="todo_team_label">选择团队</string>
+    <string name="todo_count_label">需要几个号</string>
+    <string name="todo_date_label">需要日期</string>
+    <string name="todo_note_label">备注（可选）</string>
+    <string name="todo_note_hint">例如：优先老号 / 需要已实名</string>
+    <string name="todo_no_teams">暂无团队，请先在「团队管理」里添加团队</string>
+    <string name="todo_add_submit">加入待办</string>
+    <string name="todo_team_required">请选择团队</string>
+    <string name="todo_count_invalid">需要号的个数为 1-999</string>
+    <string name="todo_date_required">请选择需要日期</string>
+    <string name="todo_created">已加入待办</string>
+    <string name="todo_settings_title">待办栏设置</string>
+    <string name="todo_settings_hint">勾选表示已完成；已完成会变灰并排到后面，也可以删除</string>
+    <string name="todo_settings_empty">当前没有待办。点击下方「新增交接」发起一条。</string>
+    <string name="todo_new">新增交接</string>
+    <string name="todo_mark_done">已标记完成</string>
+    <string name="todo_mark_pending">已恢复待办</string>
+    <string name="todo_deleted">已删除</string>
+    <string name="todo_delete_confirm_title">删除待办</string>
+    <string name="todo_delete_confirm_message">确定删除这条账号交接待办吗？</string>
+    <string name="todo_row_title">%1$s · %2$d 个号</string>
+    <string name="todo_need_date">需要日期 %1$s</string>
+    <string name="todo_completed_by">%1$s 已完成</string>
+
     <!-- 操作记录 -->
     <string name="logs_title">操作记录</string>
     <string name="logs_tab_all">操作记录</string>

@@ -7,6 +7,8 @@
     <color name="primary">#3B6CF6</color>
     <color name="primary_dark">#2F5AF3</color>
     <color name="accent">#16A34A</color>
+    <color name="accent_soft">#E7F8EF</color>
+    <color name="primary_soft">#EAF1FF</color>
     <color name="danger">#DC2626</color>
     <color name="warning">#D97706</color>
     <color name="warning_bg">#FFF1E0</color>

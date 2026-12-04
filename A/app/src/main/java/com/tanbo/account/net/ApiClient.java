@@ -10,6 +10,7 @@ import com.tanbo.account.model.LoginResult;
 import com.tanbo.account.model.Meta;
 import com.tanbo.account.model.Page;
 import com.tanbo.account.model.Team;
+import com.tanbo.account.model.Todo;
 import com.tanbo.account.model.User;
 
 import org.json.JSONArray;
@@ -311,6 +312,74 @@ public final class ApiClient {
         }
         JSONObject data = object(METHOD_POST, "/api/handovers", null, body);
         return data.optInt("updated", 0);
+    }
+
+    // ------------------------------------------------------------------
+    // 账号交接待办
+    // ------------------------------------------------------------------
+
+    /**
+     * GET /api/todos，服务端已排序（未完成在前，再按需要日期）；
+     * 客户端按返回顺序展示，不做本地重排。
+     */
+    public List<Todo> listTodos() throws ApiException {
+        JSONObject data = object(METHOD_GET, "/api/todos", null, null);
+        JSONArray arr = data.optJSONArray("todos");
+        List<Todo> list = new ArrayList<>();
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o != null) {
+                    list.add(Todo.from(o));
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * POST /api/todos，返回新建的待办。
+     *
+     * @param team     团队名（必填）
+     * @param count    需要号的个数 1-999
+     * @param needDate 需要日期 yyyy-MM-dd
+     * @param note     备注（可选，最多 200 字）
+     */
+    public Todo createTodo(String team, int count, String needDate, String note)
+            throws ApiException {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("team", team == null ? "" : team);
+            body.put("count", count);
+            body.put("needDate", needDate == null ? "" : needDate);
+            body.put("note", note == null ? "" : note);
+        } catch (JSONException ignored) {
+            // 基础类型写入不会失败
+        }
+        JSONObject data = object(METHOD_POST, "/api/todos", null, body);
+        return Todo.from(data);
+    }
+
+    /**
+     * PUT /api/todos/{id}，切换完成状态。
+     *
+     * @param status pending / done
+     * @return 更新后的待办
+     */
+    public Todo updateTodoStatus(String id, String status) throws ApiException {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("status", status == null ? Todo.STATUS_PENDING : status);
+        } catch (JSONException ignored) {
+            // 字符串写入不会失败
+        }
+        JSONObject data = object(METHOD_PUT, "/api/todos/" + encodePath(id), null, body);
+        return Todo.from(data);
+    }
+
+    /** DELETE /api/todos/{id} */
+    public void deleteTodo(String id) throws ApiException {
+        call(METHOD_DELETE, "/api/todos/" + encodePath(id), null, null);
     }
 
     // ------------------------------------------------------------------

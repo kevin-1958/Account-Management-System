@@ -154,6 +154,33 @@ Web 端与安卓端共用同一套接口。服务默认监听 `0.0.0.0:19180`。
 {"code":0,"data":{"updated":2}}
 ```
 
+## 4.1 账号交接待办
+
+用于登记“某个团队在某个日期前需要几个号”，显示在网页顶部待办栏。
+
+### GET /api/todos
+返回全部待办（未完成在前，按需要日期升序）：
+```json
+{"code":0,"data":{"todos":[{"id":"td00001","team":"一组","count":3,"needDate":"2026-12-10","note":"优先老号","status":"pending","createdAt":"...","createdBy":"admin","completedAt":"","completedBy":""}]}}
+```
+
+### POST /api/todos
+```json
+{"team":"一组","count":3,"needDate":"2026-12-10","note":"可选"}
+```
+- `team` 必填；`count` 1-999；`needDate` 格式 `YYYY-MM-DD`
+- 返回新建的 Todo
+
+### PUT /api/todos/{id}
+```json
+{"status":"done"}
+```
+- `done` = 标记完成，记录完成人和时间；`pending` = 恢复待办
+- 返回更新后的 Todo
+
+### DELETE /api/todos/{id}
+删除待办，返回 `code=0`。
+
 ## 5. 记录（操作日志）
 
 ### GET /api/logs
