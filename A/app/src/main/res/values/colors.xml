@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 浅色主题配色 -->
+    <color name="bg">#F4F6FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_2">#F1F5FB</color>
+    <color name="primary">#3B6CF6</color>
+    <color name="primary_dark">#2F5AF3</color>
+    <color name="accent">#16A34A</color>
+    <color name="danger">#DC2626</color>
+    <color name="warning">#D97706</color>
+    <color name="warning_bg">#FFF1E0</color>
+    <color name="text_primary">#1B2437</color>
+    <color name="text_secondary">#4A5A72</color>
+    <color name="text_hint">#8A98AE</color>
+    <color name="divider">#E3E9F2</color>
+    <color name="selected_bg">#EEF4FF</color>
+    <color name="status_default">#64748B</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

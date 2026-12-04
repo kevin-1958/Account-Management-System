@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 应用名称 -->
+    <string name="app_name">团播账号管理</string>
+    <string name="version_name">1.0.0</string>
+
+    <!-- 通用 -->
+    <string name="ok">好的</string>
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="close">关闭</string>
+    <string name="loading">加载中…</string>
+    <string name="back">返回</string>
+    <string name="required">此项不能为空</string>
+    <string name="operation_failed">操作失败：%1$s</string>
+    <string name="logout">退出登录</string>
+    <string name="logout_confirm_message">确定要退出登录吗？</string>
+    <string name="logout_done">已退出登录</string>
+    <string name="session_expired">登录已过期，请重新登录</string>
+    <string name="no_network">网络不可用，请检查手机网络</string>
+
+    <!-- 登录页 -->
+    <string name="login_subtitle">局域网团播账号管理客户端</string>
+    <string name="server_address">服务器地址</string>
+    <string name="server_address_hint">如 192.168.1.50:19180</string>
+    <string name="scan">扫描</string>
+    <string name="scanning">正在扫描局域网服务器…</string>
+    <string name="scan_empty">未发现服务器，请确认手机与服务器在同一局域网，或手动输入「IP:端口」</string>
+    <string name="scan_failed">扫描失败：%1$s</string>
+    <string name="choose_server">发现 %1$d 个服务器，请选择</string>
+    <string name="username">用户名</string>
+    <string name="password">密码</string>
+    <string name="remember_password">记住密码</string>
+    <string name="login_button">登录</string>
+    <string name="login_tip">提示：首次使用请先「扫描」，或手动输入「IP:端口」，例如 192.168.1.50:19180</string>
+    <string name="login_required">请填写服务器地址、用户名和密码</string>
+    <string name="login_invalid_server">服务器地址格式不正确，例如 192.168.1.50:19180</string>
+    <string name="login_success">登录成功</string>
+
+    <!-- 主页面 -->
+    <string name="search_hint">搜索卡号 / 号卡实名人 / 抖音名 / UID</string>
+    <string name="search">查询</string>
+    <string name="reset">重置</string>
+    <string name="status_filter">状态筛选</string>
+    <string name="team_filter">团队筛选</string>
+    <string name="status_all">全部状态</string>
+    <string name="team_all">全部团队</string>
+    <string name="team_none">未分团</string>
+    <string name="total_accounts">共 %1$d 个账号</string>
+    <string name="total_loaded">共 %1$d 个账号 · 已加载 %2$d 个</string>
+    <string name="empty_accounts">暂无账号，点击右下角 + 新增</string>
+    <string name="empty_search">没有找到符合条件的账号</string>
+    <string name="load_more_error">加载失败，请下拉重试</string>
+    <string name="load_done">已加载全部</string>
+    <string name="selected_count">已选 %1$d 个</string>
+    <string name="handover">交接</string>
+    <string name="new_account">新增账号</string>
+    <string name="edit_account">编辑账号</string>
+    <string name="menu_handover">账号交接</string>
+    <string name="menu_create_logs">新增账号记录</string>
+    <string name="menu_logs">操作记录</string>
+    <string name="menu_teams">团队管理</string>
+    <string name="menu_settings">服务器设置</string>
+    <string name="menu_logout">退出登录</string>
+    <string name="not_logged_in">请先登录</string>
+
+    <!-- 账号列表行 -->
+    <string name="label_unknown">未知</string>
+    <string name="label_no_team">未分团</string>
+    <string name="row_team_host">%1$s · %2$s</string>
+    <string name="row_no_host">未指定主持</string>
+    <string name="row_unknown_douyin">未填写抖音名</string>
+
+    <!-- 账号编辑 -->
+    <string name="group_card_info">卡信息</string>
+    <string name="group_douyin_info">抖音信息</string>
+    <string name="field_card_no">手机卡号</string>
+    <string name="field_owner_name">号卡实名人</string>
+    <string name="field_source">来源</string>
+    <string name="field_location">位置</string>
+    <string name="field_real_name">抖音实名</string>
+    <string name="field_douyin_name">抖音名</string>
+    <string name="field_uid">UID</string>
+    <string name="field_douyin_id">抖音号</string>
+    <string name="field_guild">公会</string>
+    <string name="field_status">账号状态</string>
+    <string name="field_team">所属团队</string>
+    <string name="field_host">账号主持</string>
+    <string name="field_remark">备注</string>
+    <string name="hint_select">请选择</string>
+    <string name="hint_input_or_select">可直接输入或从下拉选择</string>
+    <string name="card_no_required">请填写手机卡号</string>
+    <string name="create_success">新增成功</string>
+    <string name="update_success">保存成功</string>
+    <string name="delete_success">删除成功</string>
+    <string name="delete_confirm_title">删除账号</string>
+    <string name="delete_confirm_message">确定删除账号「%1$s」吗？删除后不可恢复。</string>
+    <string name="account_not_found">账号不存在或已被删除</string>
+    <string name="account_load_failed">账号信息加载失败</string>
+    <string name="account_meta">账号 ID：%1$s · 最后更新：%2$s</string>
+
+    <!-- 交接 -->
+    <string name="handover_title">账号交接</string>
+    <string name="handover_select_title">选择要交接的账号</string>
+    <string name="handover_to_team">目标团队</string>
+    <string name="handover_to_host">目标主持</string>
+    <string name="handover_remark">交接备注</string>
+    <string name="handover_new_team">新建团队</string>
+    <string name="handover_submit">提交交接</string>
+    <string name="handover_team_none">未分团（收回）</string>
+    <string name="handover_team_keep">保持不变</string>
+    <string name="handover_clear_host">清空账号主持</string>
+    <string name="handover_need_target">请至少选择目标团队或填写目标主持</string>
+    <string name="handover_no_selection">请至少选择一个账号</string>
+    <string name="handover_success">已交接 %1$d 个账号</string>
+    <string name="handover_empty_list">没有可交接的账号，请返回列表长按选择</string>
+    <string name="new_team_title">新建团队</string>
+    <string name="new_team_hint">团队名称</string>
+    <string name="new_team_empty">请输入团队名称</string>
+    <string name="new_team_success">已创建团队「%1$s」</string>
+
+    <!-- 操作记录 -->
+    <string name="logs_title">操作记录</string>
+    <string name="logs_tab_all">操作记录</string>
+    <string name="logs_tab_create">新增账号记录</string>
+    <string name="logs_search_hint">搜索卡号 / 号卡实名人 / 详情 / 操作者</string>
+    <string name="logs_empty">暂无记录</string>
+    <string name="logs_operator">操作者：%1$s</string>
+    <string name="logs_type_create">新增</string>
+    <string name="logs_type_update">修改</string>
+    <string name="logs_type_delete">删除</string>
+    <string name="logs_type_handover">交接</string>
+    <string name="logs_type_other">其他</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">服务器设置</string>
+    <string name="settings_section_server">服务器</string>
+    <string name="settings_section_account">账号信息</string>
+    <string name="settings_section_password">修改密码</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_test">测试连接</string>
+    <string name="settings_save_server">保存地址</string>
+    <string name="settings_server_saved">服务器地址已保存</string>
+    <string name="settings_server_changed">服务器地址已变更，请重新登录</string>
+    <string name="settings_test_first">请先保存服务器地址，再测试连接</string>
+    <string name="settings_test_ok">连接成功：%1$s v%2$s（%3$s）</string>
+    <string name="settings_health_failed">连接失败：%1$s</string>
+    <string name="settings_account_info">用户名：%1$s\n姓名：%2$s\n角色：%3$s</string>
+    <string name="settings_role_admin">管理员</string>
+    <string name="settings_role_user">普通用户</string>
+    <string name="settings_old_password">原密码</string>
+    <string name="settings_new_password">新密码（8-64 位，字母+数字）</string>
+    <string name="settings_confirm_password">确认新密码</string>
+    <string name="settings_change_password">修改密码</string>
+    <string name="settings_password_empty">请填写原密码和新密码</string>
+    <string name="settings_password_short">新密码需 8-64 位，且同时包含字母和数字</string>
+    <string name="settings_password_mixed">新密码必须同时包含字母和数字</string>
+    <string name="settings_password_mismatch">两次输入的新密码不一致</string>
+    <string name="settings_password_success">密码修改成功</string>
+    <string name="settings_api_address">API 地址：%1$s</string>
+    <string name="settings_version">版本：%1$s</string>
+    <string name="settings_about_desc">团播账号管理系统 · 安卓客户端\n与 Go 服务端通过局域网 HTTP API 通信。</string>
+    <string name="settings_scan">扫描服务器</string>
+    <string name="settings_trust_self_signed">信任自签名证书（HTTPS）</string>
+    <string name="settings_trust_self_signed_hint">仅用于自建 HTTPS 服务（自签名或私有 CA 证书）。开启后客户端会跳过证书与主机名校验，存在中间人风险，请勿在公共网络使用。</string>
+
+    <!-- 团队管理 -->
+    <string name="teams_title">团队管理</string>
+    <string name="teams_empty">暂无团队</string>
+    <string name="teams_hint">新建团队需填写团队名与主持；点「修改」可改名/换主持；长按可删除（不会清空账号上的团队字段）</string>
+    <string name="team_delete_confirm">确定删除团队「%1$s」吗？</string>
+    <string name="team_deleted">已删除团队「%1$s」</string>
+    <string name="team_added">已新增团队「%1$s」</string>
+    <string name="team_exists">团队已存在</string>
+    <string name="team_leader_display">主持：%1$s</string>
+    <string name="team_leader_unset">未设置</string>
+    <string name="team_edit">修改</string>
+    <string name="team_edit_title">修改团队</string>
+    <string name="team_create_title">新建团队</string>
+    <string name="team_name_hint">团队名</string>
+    <string name="team_leader_hint">主持名</string>
+    <string name="team_name_required">请填写团队名</string>
+    <string name="team_leader_required">请填写主持名</string>
+    <string name="team_updated">已更新团队「%1$s」</string>
+    <string name="team_updated_affected">已更新团队「%1$s」，同步 %2$d 个账号</string>
+
+    <!-- 账号详情 / 改状态 -->
+    <string name="account_detail_title">账号详情</string>
+    <string name="detail_edit">编辑账号</string>
+    <string name="detail_change_status">改状态</string>
+    <string name="detail_delete">删除</string>
+    <string name="field_created_at">创建时间</string>
+    <string name="field_updated_at">更新时间</string>
+    <string name="value_none">—</string>
+    <string name="detail_need_change">需更换实名</string>
+    <string name="detail_deleted_remain">剩余 %1$d 小时</string>
+    <string name="detail_deleted_overdue">倒计时已结束</string>
+    <string name="detail_deleted_extra">剩余 %1$d 小时 · 注销于 %2$s</string>
+    <string name="detail_deleted_overdue_extra">倒计时已结束 · 注销于 %1$s</string>
+    <string name="detail_deleted_on">注销于 %1$s</string>
+    <string name="status_change_title">改状态</string>
+    <string name="status_change_pick">选择新的账号状态</string>
+    <string name="douyin_confirm_title">确认抖音信息</string>
+    <string name="douyin_confirm_hint">状态为「新号 / 正在使用」时，抖音号和 UID 必填</string>
+    <string name="douyin_uid_required">请填写 UID</string>
+    <string name="douyin_id_required">请填写抖音号</string>
+    <string name="status_changed">状态已更新</string>
+    <string name="status_change_failed">状态修改失败</string>
+    <string name="row_need_change">需换实名</string>
+    <string name="row_dereg_on">注销于 %1$s</string>
+    <string name="row_real_info">%1$s · %2$s · %3$s</string>
+
+    <!-- 账号记录页 -->
+    <string name="menu_records">账号记录</string>
+    <string name="records_title">账号记录</string>
+    <string name="records_tab_reg">新增账号记录</string>
+    <string name="records_tab_dereg">账号注销记录</string>
+    <string name="records_empty">暂无记录</string>
+    <string name="records_export">导出</string>
+    <string name="records_exporting">正在导出…</string>
+    <string name="records_export_done">已生成导出文件，请选择分享方式</string>
+    <string name="records_export_failed">导出失败：%1$s</string>
+    <string name="records_export_chooser">分享导出文件</string>
+    <string name="records_export_no_app">没有可用的分享应用</string>
+    <string name="record_detail_title">记录详情</string>
+    <string name="record_edit_reg">编辑新增记录</string>
+    <string name="record_edit_dereg">编辑注销记录</string>
+    <string name="record_date">日期：%1$s</string>
+    <string name="record_delete_confirm_title">删除记录</string>
+    <string name="record_delete_confirm_message">确定删除这条记录吗？删除后不可恢复，且不会影响当前账号数据。</string>
+    <string name="record_deleted">记录已删除</string>
+    <string name="record_updated">记录已保存</string>
+    <string name="records_total">共 %1$d 条记录 · 已加载 %2$d 条</string>
+    <string name="record_no_account">该记录没有账号快照</string>
+    <string name="record_real_display">抖音实名：%1$s</string>
+    <string name="arrow_more">›</string>
+</resources>

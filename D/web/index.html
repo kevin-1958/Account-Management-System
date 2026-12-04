@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script src="/assets/theme-init.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>团播账号管理系统</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css?v=3">
+</head>
+<body>
+
+<!-- ===== 图标集 ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.7-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.5.9z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.2"/><path d="M17.5 14.2A5.5 5.5 0 0 1 21.5 19"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><path d="M4 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="10" cy="7" r="3.2"/><path d="M18 8h3M19.5 6.5v3"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></symbol>
+  <symbol id="i-douyin" viewBox="0 0 24 24"><path d="M15 4c.6 2.2 2.1 3.6 4.4 3.9v3c-1.7 0-3.2-.5-4.4-1.4v5.9a5.4 5.4 0 1 1-5.4-5.4c.3 0 .6 0 .9.1v3.1a2.4 2.4 0 1 0 1.7 2.3V4h2.8z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M17 17l2-2M14 14l2-2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 12h5l1.5 3h5L16 12h5"/><path d="M5 5h14l2 7v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7l2-7z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></symbol>
+</svg>
+
+<!-- ===== 登录 ===== -->
+<section id="login-view" class="login">
+  <button class="icon-btn theme-login" id="btn-theme-login" title="切换深色/浅色模式"><svg class="i"><use href="#i-sun"/></svg></button>
+  <div class="login-art">
+    <div class="brand">
+      <div class="brand-mark"><svg class="i"><use href="#i-douyin"/></svg></div>
+      <div>
+        <strong id="login-brand-title">团播账号管理系统</strong>
+        <span>Tanbo Account Console</span>
+      </div>
+    </div>
+    <h1>把手机卡、抖音号、团队和主持<br>理成一张清楚的表</h1>
+    <ul class="feature-list">
+      <li><svg class="i"><use href="#i-card"/></svg><div><b>卡与号一体</b><span>手机卡信息 + 抖音信息同表管理，状态一眼看清</span></div></li>
+      <li><svg class="i"><use href="#i-transfer"/></svg><div><b>交接留痕</b><span>整组或单人交接，目标团队与主持自动记录</span></div></li>
+      <li><svg class="i"><use href="#i-history"/></svg><div><b>新增/操作记录</b><span>谁在什么时候加了哪张卡，随时可查</span></div></li>
+      <li><svg class="i"><use href="#i-server"/></svg><div><b>局域网共用</b><span>一台 Windows 跑服务，浏览器与安卓端同时使用</span></div></li>
+    </ul>
+    <div class="login-foot">
+      <span class="dot"></span> 服务运行中 · <span id="login-server">本机</span>
+    </div>
+  </div>
+  <div class="login-panel">
+    <form class="login-card" id="login-form" autocomplete="on">
+      <h2>登录</h2>
+      <p class="login-sub">使用管理员分配的账号进入系统</p>
+      <label class="field">
+        <span>用户名</span>
+        <input id="login-username" name="username" autocomplete="username" placeholder="请输入用户名" required>
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+      </label>
+      <label class="checkbox-line">
+        <input type="checkbox" id="login-remember" checked>
+        <span>记住用户名</span>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit" id="login-submit">登 录</button>
+      <p class="login-hint" id="login-hint">默认账号 <code>admin</code>，密码 <code>admin123</code>，首次登录后请及时修改。</p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== 主界面 ===== -->
+<div id="app-view" class="app hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark"><svg class="i"><use href="#i-douyin"/></svg></div>
+      <div class="topbar-title">
+        <h1>团播账号管理系统</h1>
+        <p>卡信息、抖音信息、团队与主持统一管理</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="chip" id="server-chip" title="当前服务地址"><svg class="i"><use href="#i-server"/></svg><span>—</span></span>
+      <div class="user-chip" id="user-chip">
+        <span class="avatar" id="user-avatar">A</span>
+        <div class="user-meta"><b id="user-name">管理员</b><span id="user-role">管理员</span></div>
+      </div>
+      <button class="icon-btn" id="btn-theme" title="切换深色/浅色模式"><svg class="i"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" id="btn-settings" title="设置"><svg class="i"><use href="#i-settings"/></svg></button>
+      <button class="icon-btn" id="btn-logout" title="退出登录"><svg class="i"><use href="#i-logout"/></svg></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-accounts" class="view">
+    <!-- 筛选 -->
+    <section class="panel filter-panel">
+      <form id="filter-form" class="filter-grid">
+        <label class="field">
+          <span>手机号</span>
+          <input id="f-cardNo" placeholder="模糊搜索手机号" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>号卡实名人</span>
+          <input id="f-ownerName" placeholder="模糊搜索号卡实名人" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>抖音实名</span>
+          <input id="f-realName" placeholder="模糊搜索抖音实名" autocomplete="off">
+        </label>
+        <div class="filter-actions">
+          <button class="btn btn-primary" type="submit"><svg class="i"><use href="#i-search"/></svg>查询</button>
+          <button class="btn btn-ghost" type="button" id="btn-reset"><svg class="i"><use href="#i-refresh"/></svg>重置</button>
+        </div>
+      </form>
+      <div class="filter-chips">
+        <div class="chip-row"><span class="chip-label">状态</span><div class="chips" id="status-chips"></div></div>
+        <div class="chip-row"><span class="chip-label">团队</span><div class="chips" id="team-chips"></div></div>
+      </div>
+    </section>
+
+    <!-- 列表 -->
+    <section class="panel table-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2>团播账号管理</h2>
+          <div class="view-switch">
+            <button class="vsw active" data-view="accounts" type="button">账号管理</button>
+            <button class="vsw" data-view="records" type="button">操作记录</button>
+          </div>
+          <p id="list-meta">共 0 条</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="btn-add"><svg class="i"><use href="#i-plus"/></svg>新增账号</button>
+          <button class="btn btn-ghost" id="btn-text-export"><svg class="i"><use href="#i-upload"/></svg>导出待注册/注销/实名</button>
+          <button class="btn btn-ghost" id="btn-export"><svg class="i"><use href="#i-download"/></svg>导出 Excel</button>
+          <button class="btn btn-ghost" id="btn-refresh"><svg class="i"><use href="#i-refresh"/></svg>刷新</button>
+        </div>
+      </div>
+
+      <div class="legend" id="legend">
+        <label class="legend-toggle">
+          <input type="checkbox" id="toggle-card" checked>
+          <span class="swatch swatch-card"></span>卡信息（淡蓝底）
+        </label>
+        <label class="legend-toggle">
+          <input type="checkbox" id="toggle-dy" checked>
+          <span class="swatch swatch-dy"></span>抖音信息（含公会/状态，底色随账号状态）
+        </label>
+        <div class="legend-status" id="legend-status"></div>
+      </div>
+
+      <div class="bulkbar hidden" id="bulkbar">
+        <span class="bulk-count">已选 <b id="bulk-num">0</b> 个账号</span>
+        <div class="bulk-actions">
+          <button class="btn btn-sm btn-success" id="bulk-handover">账号交接</button>
+          <button class="btn btn-sm btn-danger" id="bulk-delete">批量删除</button>
+          <button class="btn btn-sm btn-ghost" id="bulk-clear">取消选择</button>
+        </div>
+      </div>
+
+      <p class="mobile-tip">双击账号弹出菜单，可看全部信息</p>
+        <div class="table-wrap" id="table-wrap">
+        <table class="grid" id="account-table">
+          <thead>
+            <tr>
+              <th class="c-check"><input type="checkbox" id="check-all" title="全选本页"></th>
+              <th class="c-idx">序号</th>
+              <th class="c-card">手机卡号</th>
+              <th class="c-card">号卡实名人</th>
+              <th class="c-card hide-sm">来源</th>
+              <th class="c-card hide-sm">位置</th>
+              <th class="c-dy">抖音实名</th>
+              <th class="c-dy">抖音名</th>
+              <th class="c-dy">UID</th>
+              <th class="c-dy">抖音号</th>
+              <th class="c-dy hide-sm">公会</th>
+              <th class="c-status">账号状态</th>
+              <th>所属团队</th>
+              <th>账号主持</th>
+              <th class="hide-md">备注</th>
+              <th class="c-ops">操作</th>
+              <th class="hide-sm">创建时间</th>
+            </tr>
+          </thead>
+          <tbody id="account-tbody"></tbody>
+        </table>
+        <div class="empty hidden" id="empty-state">
+          <svg class="i empty-icon"><use href="#i-inbox"/></svg>
+          <b>还没有账号记录</b>
+          <p>点下方按钮录入第一张卡，或者检查一下筛选条件是否过窄。</p>
+          <button class="btn btn-primary" id="empty-add"><svg class="i"><use href="#i-plus"/></svg>新增账号</button>
+        </div>
+      </div>
+
+      <div class="pager">
+        <div class="pager-left">
+          <span id="pager-total">共 0 条</span>
+          <label class="pager-size">每页
+            <select id="page-size">
+              <option value="20">20</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="200">200</option>
+            </select> 条
+          </label>
+        </div>
+        <div class="pager-right">
+          <button class="page-btn" id="page-prev" title="上一页"><svg class="i"><use href="#i-left"/></svg></button>
+          <div class="page-numbers" id="page-numbers"></div>
+          <button class="page-btn" id="page-next" title="下一页"><svg class="i"><use href="#i-right"/></svg></button>
+          <label class="page-jump">跳至 <input id="page-jump" type="number" min="1" value="1"> 页</label>
+        </div>
+      </div>
+    </section>
+    </section>
+
+    <!-- ===== 操作记录 ===== -->
+    <section id="view-records" class="view hidden">
+      <section class="panel records-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <div class="view-switch">
+              <button class="vsw" data-view="accounts" type="button">账号管理</button>
+              <button class="vsw active" data-view="records" type="button">操作记录</button>
+            </div>
+            <p id="records-meta">全部操作记录、新增账号记录、账号注销记录</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-ghost" id="btn-records-export"><svg class="i"><use href="#i-download"/></svg>导出当前列表</button>
+            <button class="btn btn-ghost" id="btn-records-refresh"><svg class="i"><use href="#i-refresh"/></svg>刷新</button>
+          </div>
+        </div>
+
+        <div class="sub-tabs" id="record-tabs">
+          <button class="sub-tab active" data-tab="all" type="button">全部操作记录</button>
+          <button class="sub-tab" data-tab="reg" type="button">新增账号记录</button>
+          <button class="sub-tab" data-tab="dereg" type="button">账号注销记录</button>
+        </div>
+
+        <div class="record-pane" id="pane-all">
+          <div class="record-filters">
+            <div class="log-type-chips" id="log-type-chips"></div>
+            <div class="log-search">
+              <input id="log-keyword" placeholder="搜索卡号 / 机主 / 详情 / 操作者">
+              <button class="btn btn-ghost" id="log-search-btn"><svg class="i"><use href="#i-search"/></svg>搜索</button>
+            </div>
+          </div>
+          <div class="log-wrap">
+            <table class="log-table">
+              <thead><tr><th style="width:132px">时间</th><th style="width:92px">类型</th><th style="width:92px">操作者</th><th>详情</th><th style="width:76px">操作</th></tr></thead>
+              <tbody id="log-body"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="log-total">共 0 条</span>
+            <div class="pager-right">
+              <button class="page-btn" id="log-prev" title="上一页"><svg class="i"><use href="#i-left"/></svg></button>
+              <span class="page-label" id="log-page-label">1 / 1</span>
+              <button class="page-btn" id="log-next" title="下一页"><svg class="i"><use href="#i-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="record-pane hidden" id="pane-dereg">
+          <p class="pane-tip">已注销成功（倒计时到期，或从已注销改为新号/正在使用/待实名/待注册）会生成一条注销记录，首列为注销日期。</p>
+          <div class="record-filters">
+            <div class="log-search">
+              <input id="dereg-keyword" placeholder="搜索卡号 / 号卡实名人 / 抖音实名 / 团队">
+              <button class="btn btn-ghost" id="dereg-search-btn"><svg class="i"><use href="#i-search"/></svg>搜索</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="grid record-table" id="dereg-table"></table>
+          </div>
+          <div class="pager">
+            <span id="dereg-total">共 0 条</span>
+            <div class="pager-right">
+              <button class="page-btn" id="dereg-prev" title="上一页"><svg class="i"><use href="#i-left"/></svg></button>
+              <span class="page-label" id="dereg-page-label">1 / 1</span>
+              <button class="page-btn" id="dereg-next" title="下一页"><svg class="i"><use href="#i-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="record-pane hidden" id="pane-reg">
+          <p class="pane-tip">从已注销/待注册/待实名改为「新号」或「正在使用」会生成一条新增账号记录（新号↔正在使用不记）。</p>
+          <div class="record-filters">
+            <div class="log-search">
+              <input id="reg-keyword" placeholder="搜索卡号 / 号卡实名人 / 抖音实名 / 团队">
+              <button class="btn btn-ghost" id="reg-search-btn"><svg class="i"><use href="#i-search"/></svg>搜索</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="grid record-table" id="reg-table"></table>
+          </div>
+          <div class="pager">
+            <span id="reg-total">共 0 条</span>
+            <div class="pager-right">
+              <button class="page-btn" id="reg-prev" title="上一页"><svg class="i"><use href="#i-left"/></svg></button>
+              <span class="page-label" id="reg-page-label">1 / 1</span>
+              <button class="page-btn" id="reg-next" title="下一页"><svg class="i"><use href="#i-right"/></svg></button>
+            </div>
+          </div>
+        </div>      </section>
+    </section>
+
+    <!-- 网站底部二维码 -->
+    <footer class="site-footer">
+      <a class="qr-card" id="qr-web-card" href="#" target="_blank" rel="noopener">
+        <img id="qr-web" alt="扫码打开网页版" width="120" height="120">
+        <p>扫码打开网页版</p>
+      </a>
+      <a class="qr-card" id="qr-android-card" href="/download/android">
+        <img id="qr-android" alt="扫码下载安卓端" width="120" height="120">
+        <p>扫码下载安卓 App</p>
+      </a>
+    </footer>
+  </main>
+</div>
+
+<div id="ctx-menu" class="ctx-menu hidden"></div>
+
+<!-- 移动端悬浮水平滚动条 -->
+<div id="hscroll" class="hscroll hidden" aria-hidden="true">
+  <div class="hscroll-track" id="hscroll-track"><div class="hscroll-thumb" id="hscroll-thumb"></div></div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+
+<script src="/assets/app.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+*.iml
+
+# ---- 构建产物 / 安装包（源码可重新生成） ----
+D/dist/
+D/*.exe
+D/*.exe~
+D/*.wixpdb
+TanboAccountSetup.msi
+TanboAccountSetup.wixpdb
+A/.gradle/
+A/build/
+A/app/build/
+A/local.properties
+A/dist/
+*.apk
+*.aab
+*.class
+*.jks
+*.keystore
+
+# ---- 运行时数据 / 密钥 / 日志（绝对不能上传） ----
+D/data/
+D/logs/
+data/
+*.db.key
+db.key
+*.pem
+*.key
+
+# ---- 临时文件 ----
+.preview/
+tb-shot*/
+*.tmp
+*.bak
+!D/web/download/TanboAccount.apk
+/TanboAccountSetup.wxs
+/config.json

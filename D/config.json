@@ -1,0 +1,15 @@
+{
+  "bind": "0.0.0.0",
+  "port": 19180,
+  "port2": 19181,
+  "discoverPort": 48888,
+  "dataDir": "data",
+  "title": "团播账号管理系统",
+  "sessionDays": 7,
+  "allowOrigins": [],
+  "publicUrl": "",
+  "encryptData": true,
+  "tls": false,
+  "tlsCert": "",
+  "tlsKey": ""
+}
