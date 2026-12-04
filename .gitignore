@@ -41,3 +41,5 @@ tb-shot*/
 !D/web/download/TanboAccount.apk
 /TanboAccountSetup.wxs
 /config.json
+/新版部署包/*.msi
+/新版部署包/*.log
