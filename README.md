@@ -17,7 +17,7 @@ ZHGL/
 **推荐：直接安装 MSI**
 
 1. 双击根目录的 **`TanboAccountSetup.msi`**，按提示完成（UAC 选「是」）。
-2. 安装程序会自动：装到 `C:\TanboAccountServer`、注册 **开机自动启动** 的 Windows 服务、放行端口、创建开始菜单快捷方式。
+2. 安装程序会自动：装到 `C:\Program Files (x86)\TanboAccountServer`、注册 **开机自动启动** 的 Windows 服务、放行端口、创建开始菜单快捷方式。
 3. 浏览器打开 `http://127.0.0.1:19180/` 或 `http://<服务器IP>:19180/`。
 4. 登录 `admin / admin123`，立即到「设置 → 修改密码」。
 
