@@ -1,4 +1,4 @@
-# ---- 系统 / 编辑器 ----
+﻿# ---- 系统 / 编辑器 ----
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -12,7 +12,6 @@ D/dist/
 D/*.exe
 D/*.exe~
 D/*.wixpdb
-TanboAccountSetup.msi
 TanboAccountSetup.wixpdb
 A/.gradle/
 A/build/
